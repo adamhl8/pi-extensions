@@ -1,0 +1,5 @@
+{
+  "extends": "@adamhl8/configs/tsconfig/no-dts",
+  // The base only leaves out a `dist/` in the root.
+  "exclude": ["packages/*/dist/"]
+}

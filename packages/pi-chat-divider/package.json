@@ -1,0 +1,49 @@
+{
+  "name": "pi-chat-divider",
+  "version": "0.0.0",
+  "description": "A line between the chat and the input that fades out at both ends",
+  "keywords": [
+    "divider",
+    "pi",
+    "pi-coding-agent",
+    "pi-extension",
+    "pi-package",
+    "theme",
+    "tui"
+  ],
+  "homepage": "https://github.com/adamhl8/pi-extensions/tree/main/packages/pi-chat-divider#readme",
+  "bugs": {
+    "url": "https://github.com/adamhl8/pi-extensions/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Adam Langbert",
+    "email": "adamhl@pm.me",
+    "url": "https://github.com/adamhl8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adamhl8/pi-extensions.git",
+    "directory": "packages/pi-chat-divider"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist/"
+  ],
+  "type": "module",
+  "devDependencies": {
+    "@adamhl8/pi-shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  }
+}

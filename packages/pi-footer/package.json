@@ -1,0 +1,52 @@
+{
+  "name": "@adamhl8/pi-footer",
+  "version": "0.0.0",
+  "description": "A footer that wraps onto more lines instead of hiding what doesn't fit",
+  "keywords": [
+    "footer",
+    "pi",
+    "pi-coding-agent",
+    "pi-extension",
+    "pi-package",
+    "statusline",
+    "tui"
+  ],
+  "homepage": "https://github.com/adamhl8/pi-extensions/tree/main/packages/pi-footer#readme",
+  "bugs": {
+    "url": "https://github.com/adamhl8/pi-extensions/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Adam Langbert",
+    "email": "adamhl@pm.me",
+    "url": "https://github.com/adamhl8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adamhl8/pi-extensions.git",
+    "directory": "packages/pi-footer"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist/"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@adamhl8/pi-shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  }
+}

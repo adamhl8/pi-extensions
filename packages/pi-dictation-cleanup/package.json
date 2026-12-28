@@ -1,0 +1,45 @@
+{
+  "name": "pi-dictation-cleanup",
+  "version": "0.0.0",
+  "description": "Cleans up what you dictate before it reaches the prompt",
+  "keywords": [
+    "dictation",
+    "pi",
+    "pi-coding-agent",
+    "pi-extension",
+    "pi-package",
+    "speech-to-text",
+    "voice"
+  ],
+  "homepage": "https://github.com/adamhl8/pi-extensions/tree/main/packages/pi-dictation-cleanup#readme",
+  "bugs": {
+    "url": "https://github.com/adamhl8/pi-extensions/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Adam Langbert",
+    "email": "adamhl@pm.me",
+    "url": "https://github.com/adamhl8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adamhl8/pi-extensions.git",
+    "directory": "packages/pi-dictation-cleanup"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist/"
+  ],
+  "type": "module",
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  }
+}

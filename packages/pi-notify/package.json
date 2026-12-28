@@ -1,0 +1,48 @@
+{
+  "name": "@adamhl8/pi-notify",
+  "version": "0.0.0",
+  "description": "A notification from Ghostty or Zed when Pi finishes or has a question",
+  "keywords": [
+    "ghostty",
+    "notifications",
+    "pi",
+    "pi-coding-agent",
+    "pi-extension",
+    "pi-package",
+    "zed"
+  ],
+  "homepage": "https://github.com/adamhl8/pi-extensions/tree/main/packages/pi-notify#readme",
+  "bugs": {
+    "url": "https://github.com/adamhl8/pi-extensions/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Adam Langbert",
+    "email": "adamhl@pm.me",
+    "url": "https://github.com/adamhl8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adamhl8/pi-extensions.git",
+    "directory": "packages/pi-notify"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist/"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  }
+}

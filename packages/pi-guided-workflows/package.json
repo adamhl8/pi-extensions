@@ -1,0 +1,58 @@
+{
+  "name": "pi-guided-workflows",
+  "version": "0.0.0",
+  "description": "Guides Pi through the stages of a workflow you write in YAML",
+  "keywords": [
+    "pi",
+    "pi-coding-agent",
+    "pi-extension",
+    "pi-package",
+    "planning",
+    "workflow",
+    "yaml"
+  ],
+  "homepage": "https://github.com/adamhl8/pi-extensions/tree/main/packages/pi-guided-workflows#readme",
+  "bugs": {
+    "url": "https://github.com/adamhl8/pi-extensions/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Adam Langbert",
+    "email": "adamhl@pm.me",
+    "url": "https://github.com/adamhl8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adamhl8/pi-extensions.git",
+    "directory": "packages/pi-guided-workflows"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist/"
+  ],
+  "type": "module",
+  "imports": {
+    "#*": "./src/*"
+  },
+  "dependencies": {
+    "arktype": "^3.0.11",
+    "es-toolkit": "^1.54.0",
+    "ts-explicit-errors": "^5.0.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@adamhl8/pi-shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/index.js"
+    ]
+  }
+}

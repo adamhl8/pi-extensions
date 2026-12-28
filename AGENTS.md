@@ -1,0 +1,32 @@
+# AGENTS.md
+
+`TODO.md` lists the work that's left, like releases and switching `~/homelab` over. The repo follows `~/dev/adamhl8/ts-repo-spec.md`, except where this file says otherwise.
+
+## Structure
+
+- **Each extension is its own package in `packages/`,** with its own version, changelog, README, and license. The folder is named after the package, without the scope.
+- **Leave a package unscoped only when other people would use it as it is.** The ones built around my own setup are scoped to `@adamhl8`.
+- **`packages/shared` is never published.** tsdown copies what an extension uses into that extension's `dist/`. List it under `devDependencies`, because users can't install it.
+- **Shared code can only use dependencies that every extension importing it also has.** Anything else would be bundled, and `onlyBundle` in `tsdown.config.ts` fails the build. That's why `loadYaml` is in `pi-guided-workflows` and not in `shared`.
+- **Pi's own packages go in `peerDependencies` with `"*"`,** because Pi supplies them. A second copy breaks things.
+- **The root `package.json` holds only the dev tools.** A package lists everything its own code imports.
+- **`src/index.ts` is what Pi loads, and exports only the extension.** Code that a test needs goes in its own module.
+
+## Tooling
+
+- **`knip.ts`, `oxlint.config.ts`, and `tsconfig.json` have overrides because `@adamhl8/configs` expects one package per repo.** `.ncurc.yml` is what makes `bask bump-deps` cover every package.
+- **Pi shows a package's `CHANGELOG.md` after an update,** so it has to be in `files`, and its headings have to look like `## [1.2.0]`.
+- **The packages ship built `dist/`, not TypeScript source,** so that `shared` doesn't have to be published. Both load equally fast in Pi.
+- **Bun workspaces are enough.** We decided against Turborepo and Changesets, because builds take milliseconds and `git-cliff` can version each package.
+
+## Testing
+
+- **Test an extension in a real Pi with the helpers in `packages/shared/src/__tests__`.** `openPi` shows what Pi draws, and a scripted model stands in for the real one.
+- **Load an extension's source with `pi -ne -e ./packages/<name>/src/index.ts`.** Without `-ne`, the installed copy loads too.
+
+## Extensions
+
+- **`pi-dictation-cleanup`: give the model only names, never the agent's instructions or the conversation.** With those, it answers the dictation as if it were the agent.
+- **`pi-guided-workflows` guides the agent and never enforces the stages.** Add checks only if the agent often moves on without asking.
+- **`pi-session-learnings` shows its checklist from a `tool_result` handler,** which waits for the picks and hands them to Pi as the subagent's result.
+- **`pi-footer` exists because `pi-context-bar` can't wrap.** Look at that package again once it can. Its license notice has to stay in `packages/pi-footer/LICENSE`.

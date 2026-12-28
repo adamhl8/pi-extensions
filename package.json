@@ -1,0 +1,48 @@
+{
+  "name": "pi-extensions",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Extensions for the Pi coding agent",
+  "keywords": [
+    "coding-agent",
+    "pi",
+    "pi-coding-agent",
+    "pi-extension",
+    "pi-package"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Adam Langbert",
+    "email": "adamhl@pm.me",
+    "url": "https://github.com/adamhl8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adamhl8/pi-extensions.git"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "prepare": "bask prepare"
+  },
+  "devDependencies": {
+    "@adamhl8/bask": "^0.9.0",
+    "@adamhl8/configs": "^4.3.1",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@types/bun": "^1.5.0",
+    "knip": "^6.59.0",
+    "markdown-toc": "^1.2.0",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.13",
+    "typescript": "7.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
