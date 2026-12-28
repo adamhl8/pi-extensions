@@ -1,7 +1,8 @@
-import { describe, expect, it } from "bun:test"
+import { describe, expect, it, setDefaultTimeout } from "bun:test"
 import { chmod, mkdir, readdir, rm } from "node:fs/promises"
 import path from "node:path"
 
+import { PI_TEST_TIMEOUT_MS } from "@adamhl8/pi-shared/__tests__/prepare-pi.ts"
 import bun from "bun"
 
 import { createProject, NEW_STAGES } from "#__tests__/create-project.ts"
@@ -18,6 +19,8 @@ const callWorkflow = (call: object) => ({ name: "workflow", arguments: call })
 const go = (stage: string, options: object = {}) => callWorkflow({ action: "go", stage, ...options })
 const nameRun = (name: string) => callWorkflow({ action: "name", name })
 const finishRun = (folder: string) => callWorkflow({ action: "finish", folder })
+
+setDefaultTimeout(PI_TEST_TIMEOUT_MS)
 
 describe("using the tool", () => {
   it("should go through a whole run, with a piece added late, and leave it at the end", async () => {

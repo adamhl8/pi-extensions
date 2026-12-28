@@ -17,6 +17,9 @@ export interface PiOptions {
   replies?: Reply[]
 }
 
+/** A time limit for tests that start a real Pi, because many start at once and that's slow in CI. */
+export const PI_TEST_TIMEOUT_MS = 30_000
+
 const PI_CLI_PATH = path.join(getPackageDir(), "dist/bundle/cli.js")
 
 /** Starts the scripted model, and builds the command for a real Pi that has only the given extensions. */

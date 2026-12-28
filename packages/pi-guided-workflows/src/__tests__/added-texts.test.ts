@@ -1,6 +1,7 @@
-import { describe, expect, it } from "bun:test"
+import { describe, expect, it, setDefaultTimeout } from "bun:test"
 import path from "node:path"
 
+import { PI_TEST_TIMEOUT_MS } from "@adamhl8/pi-shared/__tests__/prepare-pi.ts"
 import bun from "bun"
 
 import { createProject } from "#__tests__/create-project.ts"
@@ -39,6 +40,8 @@ const createTextProject = async () => {
   }
   return { ...project, getShortRequests }
 }
+
+setDefaultTimeout(PI_TEST_TIMEOUT_MS)
 
 describe("adding the texts", () => {
   it("should give the agent the whole text of the workflow and the stage", async () => {

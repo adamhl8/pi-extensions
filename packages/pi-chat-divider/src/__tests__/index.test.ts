@@ -1,8 +1,9 @@
-import { describe, expect, it } from "bun:test"
+import { describe, expect, it, setDefaultTimeout } from "bun:test"
 import path from "node:path"
 
 import { makeTempDir } from "@adamhl8/configs/test"
 import { openPi } from "@adamhl8/pi-shared/__tests__/open-pi.ts"
+import { PI_TEST_TIMEOUT_MS } from "@adamhl8/pi-shared/__tests__/prepare-pi.ts"
 import bun, { sleep, stripANSI } from "bun"
 
 const EXTENSION_PATH = path.join(import.meta.dir, "../index.ts")
@@ -24,6 +25,8 @@ const openWithDivider = async () => {
   await bun.write(path.join(dir, "settings.json"), JSON.stringify({ theme: "dark" }))
   return openPi({ extensionPaths: [EXTENSION_PATH], agentDir: dir, cwd: dir })
 }
+
+setDefaultTimeout(PI_TEST_TIMEOUT_MS)
 
 describe("chat divider", () => {
   it("should draw a plain line above the input when the terminal doesn't answer", async () => {

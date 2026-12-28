@@ -1,4 +1,6 @@
-import { describe, it } from "bun:test"
+import { describe, it, setDefaultTimeout } from "bun:test"
+
+import { PI_TEST_TIMEOUT_MS } from "@adamhl8/pi-shared/__tests__/prepare-pi.ts"
 
 import { createProject, NEW_STAGES } from "#__tests__/create-project.ts"
 
@@ -7,6 +9,8 @@ const UNNAMED_LINE = "feature (no name yet)  ● Plan  ○ piece  ○ Final revi
 const FINAL_REVIEW_LINE = "one  ✓ Plan  – piece  ● Final review"
 
 const call = (options: object) => ({ name: "workflow", arguments: options })
+
+setDefaultTimeout(PI_TEST_TIMEOUT_MS)
 
 describe("createDisplay", () => {
   it("should show the run until the user stops it", async () => {

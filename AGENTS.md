@@ -22,6 +22,7 @@
 ## Testing
 
 - **Test an extension in a real Pi with the helpers in `packages/shared/src/__tests__`.** `openPi` shows what Pi draws, and a scripted model stands in for the real one.
+- **A test file that starts a real Pi calls `setDefaultTimeout(PI_TEST_TIMEOUT_MS)`.** Bun's 5 seconds aren't enough in CI. Each file needs its own call, because `bunfig.toml` has no setting for it, and a call in a preload only reaches the first file.
 - **Load an extension's source with `pi -ne -e ./packages/<name>/src/index.ts`.** Without `-ne`, the installed copy loads too.
 
 ## Extensions

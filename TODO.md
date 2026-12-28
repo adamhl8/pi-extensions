@@ -6,10 +6,7 @@ The extensions were copied from `~/homelab/hosts/macbook/files/pi/extensions` at
 
 ## 1. First commit
 
-- [ ] Adam runs `tofu apply`, which creates the public GitHub repo. The pre-commit hook fails until then, because `bask build` ends with `tofu-check`.
-- [ ] Commit, add the remote, and push. Ask Adam first.
-- [ ] Watch the first CI run. In `homelab`, the test "should not look for a finished workflow anymore" (now in `pi-guided-workflows`) timed out after 5 seconds in the CI run for `a0bfa09`. Nobody has looked into why. It passes on the Mac.
-- [ ] Check whether `pi-lens` still reports errors like "Cannot find module 'arktype'" here. They're false: it was checking with its bundled TypeScript 5.9 instead of the repo's 7.1, and `tsc` is clean. If a new session still shows them, find out why it doesn't use the repo's TypeScript.
+- [ ] Get CI to pass. In the first run, 103 tests that start a real Pi timed out after 5 seconds. They now get 30, which was enough in a slowed-down Linux container.
 
 ## 2. Releases
 

@@ -1,8 +1,9 @@
-import { describe, expect, it } from "bun:test"
+import { describe, expect, it, setDefaultTimeout } from "bun:test"
 import { readdir, rm } from "node:fs/promises"
 import path from "node:path"
 
 import type { openPi } from "@adamhl8/pi-shared/__tests__/open-pi.ts"
+import { PI_TEST_TIMEOUT_MS } from "@adamhl8/pi-shared/__tests__/prepare-pi.ts"
 import bun, { stripANSI } from "bun"
 
 import { createProject, NEW_STAGES } from "#__tests__/create-project.ts"
@@ -44,6 +45,8 @@ const BUILDING_STAGES = [
     ],
   },
 ]
+
+setDefaultTimeout(PI_TEST_TIMEOUT_MS)
 
 describe("/workflow start", () => {
   it("should create the run with its name as typed", async () => {
