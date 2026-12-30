@@ -2,6 +2,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 
 import { addMissingMessages, saveMissingMessages } from "#agent-messages.ts"
 import { registerWorkflowCommand } from "#command.ts"
+import { reopenSuggestions } from "#command/reopen-suggestions.ts"
 import { createDisplay } from "#display.ts"
 import { loadAttachedRun } from "#runs/attached-run.ts"
 import { registerWorkflowTool, syncWorkflowTool } from "#tool.ts"
@@ -24,7 +25,11 @@ const guidedWorkflowsExtension = (pi: ExtensionAPI) => {
   })
 
   pi.on("session_start", async (_event, ctx) => {
-    display.open(ctx)
+    // Set the widget only once per session, because Pi moves it below the others each time it's set.
+    ctx.ui.setWidget("guided-workflows", (tui, theme) => {
+      reopenSuggestions(ctx, tui)
+      return display.createWidget(tui, theme)
+    })
     await updateToolAndDisplay(ctx)
   })
   pi.on("session_tree", async (_event, ctx) => {

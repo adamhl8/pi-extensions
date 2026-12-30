@@ -1,27 +1,25 @@
-import type { ExtensionContext } from "@earendil-works/pi-coding-agent"
+import type { Theme } from "@earendil-works/pi-coding-agent"
+import type { Component, TUI } from "@earendil-works/pi-tui"
 
 import { formatDisplay } from "#display/lines.ts"
 import type { AttachedRun } from "#runs/attached-run.ts"
 
-/** Shows the run's stages above the input. */
+/** Draws the run's stages. */
 export const createDisplay = () => {
   let run: AttachedRun
   let requestRender: (() => void) | undefined
 
   return {
-    /** Call this only once per session, because Pi moves a widget below the others each time it's set. */
-    open: (ctx: ExtensionContext) => {
-      ctx.ui.setWidget("guided-workflows", (tui, theme) => {
-        requestRender = () => {
-          tui.requestRender()
-        }
-        return {
-          render: (width) => formatDisplay(run, theme, width),
-          invalidate: () => {
-            // `render` caches nothing, so there's nothing to clear.
-          },
-        }
-      })
+    createWidget: (tui: TUI, theme: Theme): Component => {
+      requestRender = () => {
+        tui.requestRender()
+      }
+      return {
+        render: (width) => formatDisplay(run, theme, width),
+        invalidate: () => {
+          // `render` caches nothing, so there's nothing to clear.
+        },
+      }
     },
     update: (newRun: AttachedRun) => {
       run = newRun

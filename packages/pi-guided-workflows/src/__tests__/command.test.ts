@@ -498,4 +498,115 @@ describe("/workflow suggestions", () => {
 
     expect(await readSuggestions(pi)).toStrictEqual(["run-there"])
   })
+
+  it("should suggest the next word after each Tab, so a run starts without typing the names", async () => {
+    const { open } = await createProject()
+    await using pi = await open()
+
+    pi.write("/workf")
+    await pi.waitFor("→ workflow")
+    pi.write("\t")
+    await pi.waitFor("→ start")
+
+    expect(await readSuggestions(pi)).toStrictEqual(["start", "resume", "stop"])
+
+    pi.write("\t")
+    await pi.waitFor("→ feature")
+    pi.write("\t")
+    await pi.waitUntilGone("→ feature")
+    pi.write("\r")
+    await pi.waitFor("Started feature.")
+  })
+
+  it("should suggest the workflows after a space", async () => {
+    const { open } = await createProject()
+    await using pi = await open()
+
+    pi.write("/workflow star")
+    await pi.waitFor("→ start")
+    pi.write("t")
+    await pi.waitUntilGone("→ start")
+    pi.write(" ")
+    await pi.waitFor("→ feature")
+  })
+
+  it("should suggest the workflows when two Tabs arrive at once", async () => {
+    const { open } = await createProject()
+    await using pi = await open()
+
+    pi.write("/workflow sta")
+    await pi.waitFor("→ start")
+    pi.write("\t\t")
+    await pi.waitFor("→ feature")
+  })
+
+  it("should run stop with Enter right after Tab", async () => {
+    const { open } = await createProject()
+    await using pi = await open()
+
+    pi.write("/workflow sto")
+    await pi.waitFor("→ stop")
+    pi.write("\t")
+    await pi.waitUntilGone("→ stop")
+    pi.write("\r")
+    await pi.waitFor("This session isn't on a workflow run.")
+  })
+
+  it("should keep the suggestions closed after Escape", async () => {
+    const { open } = await createProject()
+    await using pi = await open()
+
+    pi.write("/workf")
+    await pi.waitFor("→ workflow")
+    pi.write("\t")
+    await pi.waitFor("→ start")
+    pi.write("\u001B")
+    await pi.waitUntilGone("→ start")
+    // Press the left and right arrows, because the listener also runs for keys that change no text.
+    pi.write("\u001B[D\u001B[C")
+
+    expect(await readSuggestions(pi)).toStrictEqual([])
+
+    // Enter runs the command only while no suggestions are open.
+    pi.write("\r")
+    await pi.waitFor("Use /workflow start [workflow] [name]")
+  })
+
+  it("should suggest nothing after a space in the middle of the command", async () => {
+    const { open } = await createProject()
+    await using pi = await open()
+
+    pi.write("/workflow stop ")
+    await pi.waitFor("/workflow stop")
+    pi.write("\u001B[D".repeat(6))
+    pi.write(" ")
+    await pi.waitFor("/workflow  stop")
+
+    expect(await readSuggestions(pi)).toStrictEqual([])
+  })
+
+  it("should leave other commands alone", async () => {
+    const { open } = await createProject()
+    await using pi = await open()
+
+    pi.write("/mode")
+    await pi.waitFor("→ model")
+    pi.write("\t")
+    await pi.waitUntilGone("→ model")
+    // Enter opens Pi's list of models only while no suggestions are open.
+    pi.write("\r")
+    await pi.waitFor("Only showing models from configured providers.")
+  })
+
+  it("should still suggest the next word in a new session", async () => {
+    const { open } = await createProject()
+    await using pi = await open()
+
+    pi.send("/new")
+    await pi.waitFor("New session started")
+    pi.write("/workf")
+    await pi.waitFor("→ workflow")
+    pi.write("\t")
+    await pi.waitFor("→ start")
+  })
 })

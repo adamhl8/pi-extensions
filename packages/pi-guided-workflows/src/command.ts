@@ -16,8 +16,8 @@ const WHITESPACE = /\s+/v
 
 export interface Subcommand {
   handle: (session: WorkflowSession, words: string[]) => Promise<Result>
-  /** Lists the names to suggest for the word after the subcommand. */
-  listNames: (projectDir: string) => string[] | Promise<string[]>
+  /** Lists the names to suggest for the word after the subcommand, if it takes one. */
+  listNames?: (projectDir: string) => Promise<string[]>
 }
 
 const SUBCOMMANDS = new Map<string, Subcommand>([
@@ -28,11 +28,16 @@ const SUBCOMMANDS = new Map<string, Subcommand>([
 
 const completeArguments = async (text: string, projectDir: string) => {
   const [subcommandName = "", typedName, ...extraWords] = text.trimStart().split(WHITESPACE)
-  if (typedName === undefined)
-    return suggestNames([...SUBCOMMANDS.keys()], subcommandName).map((name) => ({ value: name, label: name }))
+  if (typedName === undefined) {
+    return suggestNames([...SUBCOMMANDS.keys()], subcommandName).map((name) => {
+      const takesName = SUBCOMMANDS.get(name)?.listNames !== undefined
+      const value = takesName ? `${name} ` : name
+      return { value, label: name }
+    })
+  }
 
   const subcommand = SUBCOMMANDS.get(subcommandName)
-  if (!subcommand || extraWords.length > 0) return []
+  if (!subcommand?.listNames || extraWords.length > 0) return []
   const names = await subcommand.listNames(projectDir)
   // Put the subcommand in `value`, because Pi replaces everything after `/workflow` with it.
   return suggestNames(names, typedName).map((name) => ({ value: `${subcommandName} ${name}`, label: name }))

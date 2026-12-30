@@ -24,5 +24,4 @@ export const stop: Subcommand = {
     detachRun(pi)
     ctx.ui.notify(formatStopped(run), "info")
   },
-  listNames: () => [],
 }
