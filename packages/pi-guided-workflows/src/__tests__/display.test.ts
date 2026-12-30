@@ -8,7 +8,7 @@ const PLAN_LINE = "one  ● Plan  ○ piece  ○ Final review"
 const UNNAMED_LINE = "feature (no name yet)  ● Plan  ○ piece  ○ Final review"
 const FINAL_REVIEW_LINE = "one  ✓ Plan  – piece  ● Final review"
 
-const call = (options: object) => ({ name: "workflow", arguments: options })
+const call = (options: object) => ({ name: "guided-workflows", arguments: options })
 
 setDefaultTimeout(PI_TEST_TIMEOUT_MS)
 
@@ -112,6 +112,6 @@ describe("createDisplay", () => {
     await writeProgress("one", [...NEW_STAGES, { name: "Broken" }])
     pi.send("Hi")
     await pi.waitFor("Failed to load the run 'one' -> failed to validate the progress")
-    await pi.waitFor("stages[3].done")
+    await pi.waitFor("stages[4].done")
   })
 })

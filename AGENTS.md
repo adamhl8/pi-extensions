@@ -29,5 +29,7 @@
 
 - **`pi-dictation-cleanup`: give the model only names, never the agent's instructions or the conversation.** With those, it answers the dictation as if it were the agent.
 - **`pi-guided-workflows` guides the agent and never enforces the stages.** Add checks only if the agent often moves on without asking.
+- **Use the full name `guided-workflows` where it sits next to other extensions' names,** like folders, the tool, message types, session entries, and widgets. Say just "workflow" where the context makes it clear, like in the agent's texts, notifications, and code. The command is `/workflow` because people type it.
+- **`pi-guided-workflows` keeps the wording the agent gets in `agent-messages/text.ts` and `tool/text.ts`.** Work out the facts somewhere else and pass them in, so each text reads top to bottom like the agent sees it. Errors are the exception: they stay next to the check that returns them.
 - **`pi-session-learnings` shows its checklist from a `tool_result` handler,** which waits for the picks and hands them to Pi as the subagent's result.
 - **`pi-footer` exists because `pi-context-bar` can't wrap.** Look at that package again once it can. Its license notice has to stay in `packages/pi-footer/LICENSE`.

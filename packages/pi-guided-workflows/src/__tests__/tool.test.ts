@@ -13,9 +13,12 @@ const STARTED_UNNAMED = "info: Started feature. The run doesn't have a name yet.
 const INVALID_NAME =
   "refused: A run's name has to be one word, with only letters, numbers, dashes, and underscores, like 'csv-export'"
 
+/** The list of a run that was just started with the fixture's config. */
+const NEW_LIST = "Plan (current)\n(no piece yet)\nFinal review\nPR (optional)"
+
 const FOLDER_MISSING = 'folder must be "delete" or "keep" (was missing)'
 
-const callWorkflow = (call: object) => ({ name: "workflow", arguments: call })
+const callWorkflow = (call: object) => ({ name: "guided-workflows", arguments: call })
 const go = (stage: string, options: object = {}) => callWorkflow({ action: "go", stage, ...options })
 const nameRun = (name: string) => callWorkflow({ action: "name", name })
 const finishRun = (folder: string) => callWorkflow({ action: "finish", folder })
@@ -34,7 +37,10 @@ describe("using the tool", () => {
     const shown = await run(["/workflow start feature one", "Go", "Next", "/tools", "/workflow stop"], {
       replies: [
         [addPiece, go("1a Rundown"), go("1a Build")],
-        [callWorkflow({ action: "add-stage", stage: "Comments", after: "1a Build" }), go("1a Comments")],
+        [
+          callWorkflow({ action: "add-stage", stage: "Tests", prompt: "Test it.", after: "1a Build" }),
+          go("1a Comments"),
+        ],
         [callWorkflow({ action: "remove", item: "1b" }), go("1 Commit"), addLatePiece],
         [],
         [callWorkflow({ action: "rename", item: "2", title: "Failures" }), go("Final review", { skipped: true })],
@@ -46,53 +52,63 @@ describe("using the tool", () => {
       STARTED,
       `agent: Added the items.
 
+The stages are now:
 Plan (current)
 1 Output
-  1a Return: Rundown, Build
-  1b Print: Rundown, Build
+  1a Return: Rundown, Build, Comments (optional)
+  1b Print: Rundown, Build, Comments (optional)
   1 Commit
-Final review`,
+Final review
+PR (optional)`,
       "agent: Now at 1a Rundown.",
       "agent: Now at 1a Build.",
       `agent: Added the stage.
 
+The stages are now:
 Plan (done)
 1 Output
-  1a Return: Rundown (done), Build (current), Comments
-  1b Print: Rundown, Build
+  1a Return: Rundown (done), Build (current), Tests, Comments (optional)
+  1b Print: Rundown, Build, Comments (optional)
   1 Commit
-Final review`,
+Final review
+PR (optional)`,
       "agent: Now at 1a Comments.",
-      `agent: Removed 1b.
+      `agent: Removed item 1b.
 
+The stages are now:
 Plan (done)
 1 Output
-  1a Return: Rundown (done), Build (done), Comments (current)
+  1a Return: Rundown (done), Build (done), Tests (skipped), Comments (optional, current)
   1 Commit
-Final review`,
+Final review
+PR (optional)`,
       "agent: Now at 1 Commit.",
       `agent: Added the items.
 
+The stages are now:
 Plan (done)
 1 Output
-  1a Return: Rundown (done), Build (done), Comments (done)
+  1a Return: Rundown (done), Build (done), Tests (skipped), Comments (optional, done)
   1 Commit (current)
 2 Errors
   (no sub-piece yet)
   2 Commit
-Final review`,
-      `agent: Renamed 2.
+Final review
+PR (optional)`,
+      `agent: Renamed item 2.
 
+The stages are now:
 Plan (done)
 1 Output
-  1a Return: Rundown (done), Build (done), Comments (done)
+  1a Return: Rundown (done), Build (done), Tests (skipped), Comments (optional, done)
   1 Commit (current)
 2 Failures
   (no sub-piece yet)
   2 Commit
-Final review`,
+Final review
+PR (optional)`,
       "agent: Now at Final review.",
-      "agent: Finished one.",
+      "agent: Finished the run one and kept its folder.",
       "info: no workflow tool",
       "info: This session isn't on a workflow run.",
     ])
@@ -102,7 +118,8 @@ Final review`,
     const subPieceStages = [
       { name: "Rundown", ...done },
       { name: "Build", ...done },
-      { name: "Comments", ...done },
+      { name: "Tests", ...notDone, prompt: "Test it." },
+      { name: "Comments", optional: true, ...done },
     ]
 
     expect(await getProgressFile("one").json()).toStrictEqual({
@@ -129,6 +146,7 @@ Final review`,
           ],
         },
         { name: "Final review", ...done },
+        { name: "PR", optional: true, ...notDone },
       ],
     })
   })
@@ -138,7 +156,7 @@ Final review`,
 
     expect(
       await run(["/workflow start feature one", "Go"], { replies: [[callWorkflow({ action: "list" }), go("Plan")]] }),
-    ).toStrictEqual([STARTED, "agent: Plan (current)\n(no piece yet)\nFinal review", "agent: Already at Plan."])
+    ).toStrictEqual([STARTED, `agent: ${NEW_LIST}`, "agent: Already at Plan."])
   })
 
   it("should only show the list while the run has no name", async () => {
@@ -148,7 +166,7 @@ Final review`,
 
     expect(await run(["/workflow start feature", "Go", "/tools"], { replies: [calls] })).toStrictEqual([
       STARTED_UNNAMED,
-      "agent: Plan (current)\n(no piece yet)\nFinal review",
+      `agent: ${NEW_LIST}`,
       refusal,
       refusal,
       "info: has the workflow tool",
@@ -164,8 +182,18 @@ Final review`,
 
     expect(await getProgressFile("one").json()).toStrictEqual({
       workflow: "feature",
-      stages: NEW_STAGES.toSpliced(-1, 0, migrate),
+      stages: NEW_STAGES.toSpliced(2, 0, migrate),
     })
+  })
+
+  it("should add a stage to the end of an item, or of the run", async () => {
+    const { run } = await createProject()
+    const addPiece = callWorkflow({ action: "add-items", items: [{ title: "Output" }] })
+    const addTests = callWorkflow({ action: "add-stage", stage: "Tests", prompt: "Test it.", in: "1" })
+    const addRelease = callWorkflow({ action: "add-stage", stage: "Release", prompt: "Release it." })
+    const shown = await run(["/workflow start feature one", "Go"], { replies: [[addPiece, addTests, addRelease]] })
+
+    expect(shown.at(-1)).toEndWith("\n  1 Commit\n  1 Tests\nFinal review\nPR (optional)\nRelease")
   })
 
   it("should add an item inside another one", async () => {
@@ -174,7 +202,7 @@ Final review`,
     const addSubPiece = callWorkflow({ action: "add-items", items: [{ title: "Return" }], in: "1" })
     const shown = await run(["/workflow start feature one", "Go"], { replies: [[addPiece, addSubPiece]] })
 
-    expect(shown.at(-1)).toContain("\n1 Output\n  1a Return: Rundown, Build\n")
+    expect(shown.at(-1)).toContain("\n1 Output\n  1a Return: Rundown, Build, Comments (optional)\n")
   })
 
   it("should refuse when the change can't be saved", async () => {
@@ -183,7 +211,7 @@ Final review`,
       replies: [
         async () => {
           // Take the name of the file that a save writes first.
-          await mkdir(path.join(cwd, ".workflow/one/progress.json.new"))
+          await mkdir(path.join(cwd, ".guided-workflows/one/progress.json.new"))
           return [go("Final review")]
         },
       ],
@@ -199,7 +227,7 @@ Final review`,
 
     expect(await run(["/workflow start feature one", "Go"], { replies: [[remove]] })).toStrictEqual([
       STARTED,
-      "agent: Removed Final review.\n\nPlan (current)\n(no piece yet)",
+      "agent: Removed Final review.\n\nThe stages are now:\nPlan (current)\n(no piece yet)\nPR (optional)",
     ])
   })
 
@@ -208,7 +236,7 @@ Final review`,
 
     expect(await run(["/workflow start feature one", "Go"], { replies: [[go("Build")]] })).toStrictEqual([
       STARTED,
-      "refused: There's no stage named 'Build'\n\nPlan (current)\n(no piece yet)\nFinal review",
+      `refused: There's no stage named 'Build'\n\nThe stages are:\n${NEW_LIST}`,
     ])
     expect(await getProgressFile("one").json()).toStrictEqual({ workflow: "feature", stages: NEW_STAGES })
   })
@@ -217,10 +245,18 @@ Final review`,
     ["a missing field", { action: "go" }, "stage must be a string (was missing)"],
     ["a missing name", { action: "name" }, "name must be a string (was missing)"],
     ["finishing without saying what happens to the folder", { action: "finish" }, FOLDER_MISSING],
-    ["a field that's for another action", { action: "list", stage: "Plan" }, "stage must be removed"],
+    ["a field that's for another action", { action: "list", stage: "Plan" }, "`list` doesn't take `stage`"],
+    ["removing nothing", { action: "remove" }, "`remove` needs either `stage` or `item`"],
+    ["removing two things", { action: "remove", stage: "Plan", item: "1" }, "`remove` needs either `stage` or `item`"],
+    ["two problems", { action: "go", item: "1" }, "stage must be a string (was missing)\n`go` doesn't take `item`"],
     [
       "more than one place for the items",
       { action: "add-items", items: [{ title: "Output" }], in: "1", after: "2" },
+      "only one of `in`, `before`, and `after` can be set",
+    ],
+    [
+      "more than one place for a stage",
+      { action: "add-stage", stage: "PR", before: "Plan", after: "Plan" },
       "only one of `in`, `before`, and `after` can be set",
     ],
   ])("should refuse %s", async (_case, call, reason) => {
@@ -235,8 +271,6 @@ Final review`,
   it.each<[string, object]>([
     ["neither a stage nor an item to remove", { action: "remove" }],
     ["both a stage and an item to remove", { action: "remove", stage: "Plan", item: "1" }],
-    ["a stage without a place", { action: "add-stage", stage: "PR" }],
-    ["a stage with two places", { action: "add-stage", stage: "PR", before: "Plan", after: "Plan" }],
     ["no items", { action: "add-items", items: [] }],
   ])("should refuse %s, and change nothing", async (_case, call) => {
     const { run, getProgressFile } = await createProject()
@@ -279,7 +313,7 @@ Final review`,
     expect(shown).toStrictEqual([
       STARTED,
       "agent: Now at Final review.",
-      `refused: Failed to validate the workflow config at '${configPath}' -> stages must be a list with an entry that isn't an optional stage\n\nPlan (done)\n(no piece yet)\nFinal review (current)`,
+      `refused: Failed to validate the workflow config at '${configPath}' -> stages[0] must be a stage, because a run starts there\n\nThe stages are:\nPlan (done)\n(no piece yet)\nFinal review (current)\nPR (optional)`,
     ])
   })
 
@@ -301,6 +335,7 @@ Final review`,
         { name: "Plan", done: true, current: false },
         { forEach: "piece", items: [] },
         { name: "Final review", done: false, current: true },
+        { name: "PR", optional: true, done: false, current: false },
         build,
       ],
     })
@@ -310,7 +345,7 @@ Final review`,
     const { cwd, run, createSession } = await createProject()
     const { sessionFile } = createSession()
     await run(["/workflow start feature one", "Go"], { sessionFile, replies: [[finishRun("keep")]] })
-    await rm(path.join(cwd, ".workflow"), { recursive: true })
+    await rm(path.join(cwd, ".guided-workflows"), { recursive: true })
 
     expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual([
       "info: This session isn't on a workflow run.",
@@ -347,6 +382,7 @@ describe("naming the run", () => {
         { name: "Plan", done: true, current: false },
         { forEach: "piece", items: [] },
         { name: "Final review", done: false, current: true },
+        { name: "PR", optional: true, done: false, current: false },
       ],
     })
   })
@@ -362,11 +398,11 @@ describe("naming the run", () => {
       STARTED_UNNAMED,
       INVALID_NAME,
       INVALID_NAME,
-      "refused: 'one' already exists, use another name",
+      "refused: There's already a run named 'one', use another name",
       "agent: Named the run two.",
     ])
 
-    const fileNames = await readdir(path.join(cwd, ".workflow"))
+    const fileNames = await readdir(path.join(cwd, ".guided-workflows"))
 
     expect(fileNames.toSorted()).toStrictEqual([".gitignore", "one", "two"])
   })
@@ -401,7 +437,7 @@ describe("deleting a finished run", () => {
   it("should delete the run's folder and nothing else", async () => {
     const { cwd, run, writeProgress } = await createProject()
     await writeProgress("two", NEW_STAGES)
-    const runsDir = path.join(cwd, ".workflow")
+    const runsDir = path.join(cwd, ".guided-workflows")
     const writePlanAndFinish = async () => {
       await bun.write(path.join(runsDir, "one/plan.md"), "The plan.")
       return [finishRun("delete")]
@@ -411,7 +447,7 @@ describe("deleting a finished run", () => {
       await run(["/workflow start feature one", "Go", "/tools", "/workflow stop"], { replies: [writePlanAndFinish] }),
     ).toStrictEqual([
       STARTED,
-      "agent: Finished one and deleted its folder.",
+      "agent: Finished the run one and deleted its folder.",
       "info: no workflow tool",
       "info: This session isn't on a workflow run.",
     ])
@@ -423,7 +459,7 @@ describe("deleting a finished run", () => {
 
   it("should still finish the run when its folder can't be deleted", async () => {
     const { cwd, run } = await createProject()
-    const runsDir = path.join(cwd, ".workflow")
+    const runsDir = path.join(cwd, ".guided-workflows")
     const lockAndFinish = async () => {
       await chmod(runsDir, 0o555)
       return [finishRun("delete")]
@@ -470,7 +506,7 @@ describe("having the tool", () => {
 
     expect(await run(["/workflow start feature one", "Go"], { replies: [[script]] })).toStrictEqual([
       STARTED,
-      "refused: Tool workflow not found",
+      "refused: Tool guided-workflows not found",
     ])
   })
 

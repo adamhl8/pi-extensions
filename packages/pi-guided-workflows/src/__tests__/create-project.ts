@@ -31,6 +31,7 @@ export const NEW_STAGES = [
   { name: "Plan", done: false, current: true },
   { forEach: "piece", items: [] },
   { name: "Final review", done: false, current: false },
+  { name: "PR", optional: true, done: false, current: false },
 ]
 
 /** Gives each test a project and a Pi folder of its own, because the tests run at the same time. */
@@ -39,7 +40,7 @@ export const createProject = async () => {
   const dir = await realpath(await makeTempDir())
   const agentDir = path.join(dir, "agent")
   const cwd = path.join(dir, "project")
-  const getConfigPath = (workflow: string) => path.join(agentDir, "workflows", `${workflow}.yaml`)
+  const getConfigPath = (workflow: string) => path.join(agentDir, "guided-workflows", `${workflow}.yaml`)
   const configPath = getConfigPath("feature")
   await bun.write(configPath, bun.file(CONFIG_PATH))
   await bun.write(path.join(agentDir, "prompts/cleanup-comments.md"), "Clean up the comments.")
@@ -49,7 +50,7 @@ export const createProject = async () => {
   )
   await bun.write(path.join(cwd, "index.ts"), "")
 
-  const getProgressFile = (name: string) => bun.file(path.join(cwd, ".workflow", name, "progress.json"))
+  const getProgressFile = (name: string) => bun.file(path.join(cwd, ".guided-workflows", name, "progress.json"))
   const runAll = async (messages: string[], options: ProjectRunOptions = {}) =>
     runPi(messages, { extensionPaths: EXTENSION_PATHS, agentDir, cwd, ...options })
   return {

@@ -12,7 +12,7 @@ const otherExtension = (pi: ExtensionAPI) => {
     parameters: type("object").toJsonSchema(),
     // oxlint-disable-next-line max-params - Pi passes them in this order
     execute: async (_id, _params, _signal, _onUpdate, ctx) => {
-      await ctx.executeTool("workflow", { action: "finish", folder: "keep" })
+      await ctx.executeTool("guided-workflows", { action: "finish", folder: "keep" })
       return { content: [], details: undefined }
     },
   })
@@ -49,7 +49,7 @@ const otherExtension = (pi: ExtensionAPI) => {
   pi.registerCommand("tools", {
     handler: async (_args, ctx) => {
       await Promise.resolve()
-      ctx.ui.notify(pi.getActiveTools().includes("workflow") ? "has the workflow tool" : "no workflow tool")
+      ctx.ui.notify(pi.getActiveTools().includes("guided-workflows") ? "has the workflow tool" : "no workflow tool")
     },
   })
 
@@ -66,7 +66,7 @@ const otherExtension = (pi: ExtensionAPI) => {
     handler: async (_args, ctx) => {
       const start = ctx.sessionManager
         .getBranch()
-        .find((entry) => entry.type === "custom" && entry.customType === "workflow")
+        .find((entry) => entry.type === "custom" && entry.customType === "guided-workflows")
       if (start) await ctx.navigateTree(start.id)
     },
   })

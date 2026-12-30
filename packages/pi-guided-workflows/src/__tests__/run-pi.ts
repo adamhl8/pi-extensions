@@ -14,7 +14,7 @@ const messageSchema = type({ type: "'response'", id: "string", "data?": { "dispo
   .or({ type: "'agent_settled'" })
   .or({
     type: "'tool_execution_end'",
-    toolName: "'workflow'",
+    toolName: "'guided-workflows'",
     result: { content: type({ text: "string" }).array() },
     isError: "boolean",
   })
@@ -34,7 +34,7 @@ const readLines = async function* readLines(stream: ReadableStream<Uint8Array>) 
 
 /**
  * Sends messages and slash commands to a real Pi, one after another. Returns the notifications, lists, crashes, and
- * results of the `workflow` tool it showed, and the texts of each request to the model.
+ * results of the `guided-workflows` tool it showed, and the texts of each request to the model.
  */
 export const runPi = async (messages: string[], options: RunPiOptions) => {
   const { choice } = options

@@ -1,10 +1,10 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent"
 
-import { addMissingTexts, saveMissingTexts } from "#added-texts.ts"
-import { loadAttachedRun, syncWorkflowTool } from "#attached-run.ts"
+import { addMissingMessages, saveMissingMessages } from "#agent-messages.ts"
 import { registerWorkflowCommand } from "#command.ts"
 import { createDisplay } from "#display.ts"
-import { registerWorkflowTool } from "#tool.ts"
+import { loadAttachedRun } from "#runs/attached-run.ts"
+import { registerWorkflowTool, syncWorkflowTool } from "#tool.ts"
 
 const guidedWorkflowsExtension = (pi: ExtensionAPI) => {
   const display = createDisplay()
@@ -18,9 +18,9 @@ const guidedWorkflowsExtension = (pi: ExtensionAPI) => {
   registerWorkflowTool(pi)
   registerWorkflowCommand(pi, async (ctx) => {
     await updateToolAndDisplay(ctx)
-    // Add the texts now, because compacting right after a stop would leave nothing that says it stopped.
+    // Add the messages now, because compacting right after a stop would leave nothing that says it stopped.
     // During a reply, `turn_end` adds them.
-    if (ctx.isIdle()) await saveMissingTexts({ pi, ctx })
+    if (ctx.isIdle()) await saveMissingMessages({ pi, ctx })
   })
 
   pi.on("session_start", async (_event, ctx) => {
@@ -32,15 +32,15 @@ const guidedWorkflowsExtension = (pi: ExtensionAPI) => {
   })
   pi.on("before_agent_start", async (_event, ctx) => {
     await updateToolAndDisplay(ctx)
-    await saveMissingTexts({ pi, ctx })
+    await saveMissingMessages({ pi, ctx })
   })
   pi.on("turn_end", async (_event, ctx) => {
     await updateToolAndDisplay(ctx)
-    await saveMissingTexts({ pi, ctx })
+    await saveMissingMessages({ pi, ctx })
   })
   // Cover a compaction in the middle of a reply. Leave saving to `turn_end`, because Pi would only save it after the
   // response, and `turn_end` would add it a second time.
-  pi.on("context", async ({ messages }, ctx) => ({ messages: await addMissingTexts({ pi, ctx }, messages) }))
+  pi.on("context", async ({ messages }, ctx) => ({ messages: await addMissingMessages({ pi, ctx }, messages) }))
 }
 
 export default guidedWorkflowsExtension
