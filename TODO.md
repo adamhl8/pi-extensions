@@ -4,52 +4,27 @@ What's left to get these extensions published and into `~/homelab`. Work through
 
 The extensions were copied from `~/homelab/hosts/macbook/files/pi/extensions` at commit `f86da7e`. That folder is now `hosts/macbook/pi/extensions`. Until `homelab` switches over, it still runs its own copies, so **change an extension only here**.
 
-## 1. Support monorepos in `~/dev/configs`
+## 1. Publish
 
-`@adamhl8/configs` expects one package per repo. Fix that there first, so this repo doesn't need workarounds. Build only what this repo needs, because it's the only monorepo so far. Try the changes here before publishing a new version of `configs`.
+Releases use a package's full name, like `@adamhl8/pi-footer`, and so do the tags, like `@adamhl8/pi-footer@0.1.0`. Every first version is `0.1.0`, with only "Initial release" in the changelog.
 
-`~/dev/configs` had uncommitted changes on 2026-12-28 that switch the dependency report from Claude to Pi. Adam commits those first.
+Pull before each release, because the command checks the local commits and tags. `NPM_CI_TOKEN` can create new packages. The unscoped names were free on 2026-12-28, but nothing holds them until then.
 
-### Base configs and tasks
+- [ ] Publish one package first, because no monorepo release has run from start to finish yet. Check its npm page, tag, GitHub release, and changelog, and that CI still passes after the release commit.
 
-- [ ] Teach the base configs about `packages/*`: `knip`'s `project`, the `bunisms` rules in `oxlint`, and the `dist/` exclude in `tsconfig`. The overrides in this repo show what each one needs.
-- [ ] Make `bask bump-deps` cover every package, so `.ncurc.yml` can go. The report from `-r` needs it too, because `dep-report.ts` only reads the root `package.json`.
-- [ ] Add monorepos to `~/dev/adamhl8/ts-repo-spec.md`.
+  ```sh
+  bunx bask release @adamhl8/pi-notify
+  ```
 
-### Releases
+- [ ] Publish the other five. If one fails, the ones after it aren't released. Pull, and run it again with the names that are left.
 
-Each package gets its own version, tag, changelog, GitHub release, and npm release. Decided with Adam:
+  ```sh
+  bunx bask release pi-chat-divider pi-dictation-cleanup pi-guided-workflows @adamhl8/pi-footer @adamhl8/pi-session-learnings
+  ```
 
-- `bask release pi-footer pi-notify` releases the named packages in turn, in one run of `release.yml`. It stops at the first failure, and he reruns it with the ones that are left.
-- `bask release` without names lists each package's next version and unreleased commits, and releases nothing. In a repo with one package it still releases.
-- It doesn't release every package that changed, because he decides which changes are worth a release. `git-cliff` also bumps a package for any commit in its folder, even `docs:` or `ci:`.
-- Tags look like `pi-footer@0.1.0`, with the folder's name and no scope.
-- The first versions are `0.1.0`, with only "Initial release" in the changelog.
+- [ ] Check that Pi shows a package's changelog after its first update.
 
-What it has to handle, found by trying `git-cliff` 2.14.2 and Bun in this repo:
-
-- [ ] **Tags:** in a package's folder, `git-cliff` counts only that folder's commits, but it needs `--tag-pattern "^pi-footer@"`. Without it, it bumped from another package's tag.
-- [ ] **First release:** with a tag pattern and no matching tag, `git-cliff --bumped-version` fails. The first version has to be given explicitly.
-- [ ] **`shared`:** a fix in `packages/shared` doesn't count for any package, even though its code ships in several. Adding `--include-path` for both folders fixed that. Add it only for `pi-footer`, `pi-guided-workflows`, and `pi-session-learnings`. `pi-chat-divider` only uses `shared` in its tests.
-- [ ] **Headings:** the changelog headings come out as `## [pi-footer@0.1.0]`, which Pi can't read, so it wouldn't show the changelog after an update. Pi needs `## [0.1.0]`. The template in `cliff.base.toml` only strips a `v`.
-- [ ] **Hooks:** the base `release-it` config runs `bunx bask build` and `bunx bask bundle`, and Bask doesn't find the root's `bask.ts` from a package's folder. The config also has a fixed `v${version}` tag.
-- [ ] **`bun.lock`:** it holds each package's version, so the release commit has to include the updated file. After a bump, `bun install` changes it, and `bask build` fails in CI when a file changed.
-- [ ] **`release.yml`:** it needs an input for the names.
-
-Still open:
-
-- [ ] Whether `release-it-git-cliff` gets options for the tag pattern and the paths. `git-cliff` also reads them from `GIT_CLIFF_TAG_PATTERN` and `GIT_CLIFF_INCLUDE_PATH`, so the plugin may not need to change.
-
-## 2. Use the new `configs` here
-
-- [ ] Update `@adamhl8/configs`. Remove the overrides in `knip.ts`, `oxlint.config.ts`, and `tsconfig.json`, and delete `.ncurc.yml`. Update the Tooling section of `AGENTS.md` to match.
-- [ ] Add what's missing for releases: `release.yml`, the `release-it` config, `release-it`, and `release-it-git-cliff`.
-
-## 3. Publish
-
-- [ ] Publish all six. `NPM_CI_TOKEN` can create new packages. The unscoped names (`pi-chat-divider`, `pi-guided-workflows`, `pi-dictation-cleanup`) were free on 2026-12-28, but nothing holds them until then.
-
-## 4. Switch `~/homelab` over
+## 2. Switch `~/homelab` over
 
 Do this once all six are published, in one go.
 
@@ -64,5 +39,6 @@ Do this once all six are published, in one go.
 
 ## Later, maybe
 
+- [ ] Add monorepos to `~/dev/adamhl8/ts-repo-spec.md`. The README of `configs` covers how they work.
 - [ ] Add images or GIFs to the READMEs. Pi's package gallery can show one too, through `pi.image` in `package.json`.
 - [ ] Turn hard-coded choices into settings. Start with the model in `pi-dictation-cleanup`, because the extension does nothing useful without Anthropic. Others are the 200k tokens in `pi-session-learnings`, and what `pi-footer` hides from `pi-plan-limits`.

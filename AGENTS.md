@@ -14,7 +14,8 @@
 
 ## Tooling
 
-- **`knip.ts`, `oxlint.config.ts`, and `tsconfig.json` have overrides because `@adamhl8/configs` expects one package per repo.** `.ncurc.yml` is what makes `bask bump-deps` cover every package.
+- **The README of `@adamhl8/configs` covers how the tools and releases work in a monorepo.** Release packages by their full names, like `bunx bask release @adamhl8/pi-footer`.
+- **A commit in `packages/shared` counts as a change to every package that lists it,** even `pi-chat-divider`, which only uses it in tests.
 - **Pi shows a package's `CHANGELOG.md` after an update,** so it has to be in `files`, and its headings have to look like `## [1.2.0]`.
 - **The packages ship built `dist/`, not TypeScript source,** so that `shared` doesn't have to be published. Both load equally fast in Pi.
 - **Bun workspaces are enough.** We decided against Turborepo and Changesets, because builds take milliseconds and `git-cliff` can version each package.

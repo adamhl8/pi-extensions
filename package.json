@@ -28,8 +28,8 @@
     "prepare": "bask prepare"
   },
   "devDependencies": {
-    "@adamhl8/bask": "^0.9.0",
-    "@adamhl8/configs": "^4.3.1",
+    "@adamhl8/bask": "^0.10.0",
+    "@adamhl8/configs": "^4.4.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@types/bun": "^1.5.0",
@@ -39,6 +39,8 @@
     "oxlint": "^1.100.0",
     "oxlint-tsgolint": "^7.1.2000",
     "publint": "^0.3.25",
+    "release-it": "^21.3.0",
+    "release-it-git-cliff": "^0.4.0",
     "tsdown": "^0.23.13",
     "typescript": "7.1.2"
   },
