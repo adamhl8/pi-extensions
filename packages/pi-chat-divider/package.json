@@ -1,6 +1,6 @@
 {
   "name": "pi-chat-divider",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A line between the chat and the input that fades out at both ends",
   "keywords": [
     "divider",

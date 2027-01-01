@@ -24,7 +24,7 @@
     },
     "packages/pi-chat-divider": {
       "name": "pi-chat-divider",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "devDependencies": {
         "@adamhl8/pi-shared": "workspace:*",
       },
