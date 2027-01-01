@@ -1,6 +1,6 @@
 {
   "name": "@adamhl8/pi-session-learnings",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Suggests rules for your AGENTS.md and skills from what you told Pi in a session, and you pick which ones to save",
   "keywords": [
     "agents-md",
