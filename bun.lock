@@ -70,7 +70,7 @@
     },
     "packages/pi-notify": {
       "name": "@adamhl8/pi-notify",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "peerDependencies": {
         "@earendil-works/pi-coding-agent": "*",
       },

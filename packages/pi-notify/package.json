@@ -1,6 +1,6 @@
 {
   "name": "@adamhl8/pi-notify",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A notification from Ghostty or Zed when Pi finishes or has a question",
   "keywords": [
     "ghostty",
