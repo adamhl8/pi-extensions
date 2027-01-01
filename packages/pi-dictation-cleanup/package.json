@@ -1,6 +1,6 @@
 {
   "name": "pi-dictation-cleanup",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Cleans up what you dictate before it reaches the prompt",
   "keywords": [
     "dictation",
