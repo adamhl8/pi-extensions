@@ -25,15 +25,23 @@ describe("createDisplay", () => {
 
   it("should follow the agent to another stage, and go away when it finishes the run", async () => {
     const { open } = await createProject()
+    const { promise: stageShown, resolve: finishRun } = Promise.withResolvers<undefined>()
     await using pi = await open({
-      replies: [[call({ action: "go", stage: "Final review" })], [], [call({ action: "finish", folder: "keep" })]],
+      replies: [
+        [call({ action: "go", stage: "Final review" })],
+        async () => {
+          // Wait until the test has seen the stage, because finishing the run removes it.
+          await stageShown
+          return [call({ action: "finish", folder: "keep" })]
+        },
+      ],
     })
 
     pi.send("/workflow start feature one")
     await pi.waitFor(PLAN_LINE)
     pi.send("Go on")
     await pi.waitFor(FINAL_REVIEW_LINE)
-    pi.send("Finish it")
+    finishRun(undefined)
     await pi.waitUntilGone(FINAL_REVIEW_LINE)
   })
 
