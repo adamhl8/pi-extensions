@@ -1,6 +1,6 @@
 {
   "name": "@adamhl8/pi-footer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A footer that wraps onto more lines instead of hiding what doesn't fit",
   "keywords": [
     "footer",
