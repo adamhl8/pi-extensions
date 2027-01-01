@@ -1,6 +1,6 @@
 {
   "name": "pi-guided-workflows",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Guides Pi through the stages of a workflow you write in YAML",
   "keywords": [
     "pi",
